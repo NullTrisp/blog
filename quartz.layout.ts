@@ -63,7 +63,18 @@ export const defaultContentPageLayout: PageLayout = {
     ),
   ],
   right: [
-    withPageLocale(LocalizedGraph()),
+    withPageLocale(
+      Component.ConditionalRender({
+        component: LocalizedGraph({ localGraph: { depth: 3 } }),
+        condition: (page) => page.fileData.slug === "index",
+      }),
+    ),
+    withPageLocale(
+      Component.ConditionalRender({
+        component: LocalizedGraph(),
+        condition: (page) => page.fileData.slug !== "index",
+      }),
+    ),
     Component.DesktopOnly(withPageLocale(Component.TableOfContents())),
     withPageLocale(Component.Backlinks()),
   ],

@@ -1,6 +1,7 @@
 import { QuartzConfig } from "./quartz/cfg"
 import * as Plugin from "./quartz/plugins"
-import { PageLanguage } from "./custom/localization"
+import { PageLanguage, withPageLocale } from "./custom/localization"
+import LocalizedGraph from "./custom/localizedGraph"
 import { LocalizedFolderContent } from "./custom/tagLocalization"
 import { LocalizedTagPage } from "./custom/localizedTagPage"
 
@@ -84,7 +85,10 @@ const config: QuartzConfig = {
       Plugin.AliasRedirects(),
       Plugin.ComponentResources(),
       Plugin.ContentPage(),
-      Plugin.FolderPage({ pageBody: LocalizedFolderContent() }),
+      Plugin.FolderPage({
+        pageBody: LocalizedFolderContent(),
+        right: [withPageLocale(LocalizedGraph({ localGraph: { depth: 2 } }))],
+      }),
       LocalizedTagPage(),
       Plugin.ContentIndex({
         enableSiteMap: true,

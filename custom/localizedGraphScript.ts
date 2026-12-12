@@ -26,17 +26,10 @@ export function localizeGraphSource(rawSource: string): string {
       v,
     ]),
   )`,
-    `  const supportedLanguages = ["en", "es"]
-  const pageLanguage =
-    supportedLanguages.find((language) => slug.startsWith(language + "/")) ??
-    supportedLanguages.find((language) => document.documentElement.lang.startsWith(language)) ??
-    "es"
-  const tagPrefix = pageLanguage + "/tags/"
-  const localizedEntries = Object.entries<ContentDetails>(await fetchData).filter(([key]) =>
-    simplifySlug(key as FullSlug).startsWith(pageLanguage + "/"),
-  )
-  const data: Map<SimpleSlug, ContentDetails> = new Map(
-    localizedEntries.map(([k, v]) => [simplifySlug(k as FullSlug), v]),
+    `  const { data, tagPrefix } = getLocalizedGraphData(
+    await fetchData,
+    fullSlug,
+    document.documentElement.lang,
   )`,
   )
 
@@ -62,7 +55,22 @@ export function localizeGraphSource(rawSource: string): string {
     `const isTagNode = nodeId.startsWith(tagPrefix)`,
   )
 
-  return source
+  // Prefer WebGL to avoid a blank canvas on some WebGPU setups.
+  source = replaceRequired(source, `    preference: "webgpu",\n`, "")
+
+  // The local sidebar uses the same color as Quartz's default graph links.
+  source = replaceRequired(
+    source,
+    `l.color = l.active ? computedStyleMap["--gray"] : computedStyleMap["--lightgray"]`,
+    `l.color = l.active ? computedStyleMap["--tertiary"] : computedStyleMap["--gray"]`,
+  )
+  source = replaceRequired(
+    source,
+    `color: computedStyleMap["--lightgray"],`,
+    `color: computedStyleMap["--gray"],`,
+  )
+
+  return `import { getLocalizedGraphData } from "../../../custom/localizedGraphData"\n${source}`
 }
 
 export function buildLocalizedGraphScript(): string {
