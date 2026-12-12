@@ -11,6 +11,7 @@ cultural recommendations.
 ## Explore
 
 - [Tech](/en/tech/)
+- [Cooking](/en/cooking/)
 - [Digital garden](/en/garden/)
 - [Notes](/en/notes/)
 - [Media](/en/media/)

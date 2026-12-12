@@ -11,6 +11,7 @@ y recomendaciones culturales.
 ## Explora
 
 - [Tecnología](/es/tech/)
+- [Cocina](/es/cocina/)
 - [Jardín digital](/es/garden/)
 - [Notas](/es/notes/)
 - [Media](/es/media/)
