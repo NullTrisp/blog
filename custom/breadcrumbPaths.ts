@@ -38,24 +38,26 @@ export function getLocalizedBreadcrumbs(
 ): LocalizedCrumb[] {
   const fullSlug = currentSlug as FullSlug
   const language = languageFromSlug(currentSlug) ?? languageFromLocale(configuredLocale) ?? "es"
-  const segments = currentSlug.split("/").filter(Boolean)
+  const segments = simplifySlug(fullSlug).split("/").filter(Boolean)
   const crumbs: LocalizedCrumb[] = [
     {
       displayName: names[language].root,
-      path: resolveRelative(fullSlug, "/" as SimpleSlug),
+      path: segments.length === 0 ? "" : resolveRelative(fullSlug, "/" as SimpleSlug),
     },
   ]
 
   segments.forEach((segment, index) => {
     const prefix = segments.slice(0, index + 1).join("/")
     const folderSlug = `${prefix}/index`
-    const matchingFile = allFiles.find((file) => file.slug === prefix || file.slug === folderSlug)
+    const isCurrentPage = index === segments.length - 1
+    const matchingFile = allFiles.find((file) =>
+      isCurrentPage ? file.slug === fullSlug : file.slug === prefix || file.slug === folderSlug,
+    )
     const isLanguageSegment = index === 0 && segment === language
     const displayName = isLanguageSegment
       ? names[language].language
       : (pageTitle(matchingFile) ?? segment.replaceAll("-", " "))
-    const isCurrentPage = index === segments.length - 1
-    const target = simplifySlug((matchingFile?.slug ?? folderSlug) as FullSlug)
+    const target = (matchingFile?.slug ?? folderSlug) as FullSlug
 
     crumbs.push({
       displayName,
